@@ -4,7 +4,7 @@ build.py calls build() for any talk with style='minecraft'. Same rules as the re
 hand-written SVG, text turned into outlines, a light and a dark version, a desktop and a phone (-m)
 layout, CSS animations that play once and stay still for people who prefer reduced motion.
 
-The pixel font (Jersey 10) and the sunset landscape are taken straight out of the deck's index.html,
+The pixel font (Jersey 10) and the landscape (the title-screen panorama) are taken straight out of the deck's index.html,
 the icons are the deck's own pixel maps below, so nothing new lives in the repo except this file.
 """
 import json, os, re
@@ -399,12 +399,15 @@ def deck_asset(html_path, key):
     """One asset (a data: URI) out of a Bento deck's document block."""
     html = open(html_path, encoding='utf-8').read()
     m = re.search(r'<script type="application/bento\+json" id="bento-doc">(.*?)</script>', html, re.S)
-    return json.loads(m.group(1).replace('\\u003c', '<'))['assets'][key]
+    assets = json.loads(m.group(1).replace('\\u003c', '<'))['assets']
+    for k in (key,) if isinstance(key, str) else key:
+        if k in assets: return assets[k]
+    raise SystemExit(f'none of {key} found in {html_path}')
 
 def build(n, talk, fonts, write, thumb_uri, house):
     F.update(fonts)
     HOUSE.update(house)
-    talk['_land'] = deck_asset(os.path.join(talk['_root'], talk['slug'], 'index.html'), 'land')
+    talk['_land'] = deck_asset(os.path.join(talk['_root'], talk['slug'], 'index.html'), ('land', 'pano1'))  # sunset, or the title-screen panorama
     s = talk['slug']
     for theme in ('light', 'dark'):
         for mobile in (False, True):

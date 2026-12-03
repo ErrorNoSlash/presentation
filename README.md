@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <a href="mc-server-demo/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/talk-mc-server-demo-m-dark.svg"><source media="(max-width: 600px)" srcset="assets/talk-mc-server-demo-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/talk-mc-server-demo-dark.svg"><img src="assets/talk-mc-server-demo-light.svg" alt="03 — DS Network: Live Demo: The sequel, live on the real server: a new player asks to join, PC and phone play together, a world crashes, and the alarms go off." width="100%"></picture></a>
+</p>
+
+<p align="center">
   <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/keys-m-dark.svg"><source media="(max-width: 600px)" srcset="assets/keys-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/keys-dark.svg"><img src="assets/keys-light.svg" alt="Presenting: → / Space = Next; ← / PgUp = Previous; S = Speaker view; F = Fullscreen; B = Black screen; L = Laser pointer; M = Reduce motion; Esc = Back to editor" width="100%"></picture>
 </p>
 
@@ -45,7 +49,8 @@ has a light and a dark version and a phone layout, and they follow your system t
 | **footer** | the prompt types `exit`, the progress bar fills, the cursor blinks |
 
 The covers in the banner are for talks that don't exist (yet), drawn in the decks' style; the real slides are on each talk's own page. Edit `MOCK_COVERS` to change them.
-The Minecraft talk breaks the house style on purpose: its card and its own page are drawn by [`minecraft.py`](minecraft.py) in that deck's pixel style.
+The two Minecraft talks break the house style on purpose. The explainer's card and page are drawn by [`minecraft.py`](minecraft.py) in that deck's
+pixel-overworld style; the live demo's are drawn by [`redstone.py`](redstone.py) in its redstone control-room style, with lamps that switch on.
 Everything plays once on load and stays still for people who prefer reduced motion.
 
 **Adding a talk:** put its folder next to `nixos-homelab/` with the deck as `index.html`, save its cover and a few
@@ -67,5 +72,5 @@ It writes this README, every talk's own README and all the images.
 </p>
 
 <p align="center">
-  <a href="https://bento.page"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/credits-m-dark.svg"><source media="(max-width: 600px)" srcset="assets/credits-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/credits-dark.svg"><img src="assets/credits-light.svg" alt="Credits: Bento Slides (MIT); Fraunces (OFL 1.1); Instrument Sans (OFL 1.1); JetBrains Mono (OFL 1.1); Jersey 10 (OFL 1.1)" width="100%"></picture></a>
+  <a href="https://bento.page"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/credits-m-dark.svg"><source media="(max-width: 600px)" srcset="assets/credits-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/credits-dark.svg"><img src="assets/credits-light.svg" alt="Credits: Bento Slides (MIT); Fraunces (OFL 1.1); Instrument Sans (OFL 1.1); JetBrains Mono (OFL 1.1); Jersey 10 (OFL 1.1); Silkscreen (OFL 1.1); VT323 (OFL 1.1)" width="100%"></picture></a>
 </p>

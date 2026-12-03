@@ -17,7 +17,8 @@ off for people who prefer reduced motion.
 
 To add a talk: put its folder next to the others, drop a few 960x540 screenshots
 in assets/thumbs/ (cover first), add it to TALKS and run the script. A talk with
-style='minecraft' gets its own page drawn by minecraft.py, in that deck's style.
+style='minecraft' gets its own page drawn by minecraft.py, in that deck's style; one with
+style='redstone' gets its own page drawn by redstone.py, in the live demo's style.
 """
 import base64, io, json, os, re, zlib
 from xml.sax.saxutils import escape
@@ -25,6 +26,7 @@ from xml.sax.saxutils import escape
 import uharfbuzz as hb
 
 import minecraft
+import redstone
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -108,21 +110,62 @@ TALKS = [
                 'Check the descriptions of **Old survival** and **Anarchy** on slide 9 against how you use those worlds.',
                 'Slide 11 says players rejoin the world they left: that’s SmartRejoin’s default setting.'],
     ),
+    dict(
+        slug='mc-server-demo',
+        style='redstone',           # drawn by redstone.py in the deck's own redstone control-room style
+        title='DS Network: Live Demo',
+        host='minecraft',
+        by='Franck & Dias',
+        date='dec 2026',
+        slides=14,
+        desc='The sequel, live on the real server: a new player asks to join, PC and phone play together, '
+             'a world crashes, and the alarms go off.',
+        chips=['14 slides', '4 live tests', 'Franck & Dias', 'dec 2026'],
+        palette=[('#18181E', 'blackstone'), ('#FF3B2F', 'redstone'), ('#6E120C', 'dust off'), ('#FFD27A', 'lamp'),
+                 ('#E8833A', 'impulse'), ('#46C2A0', 'chain'), ('#9B7BEA', 'repeat'), ('#A9C2EE', 'sky')],
+        cover='mc-server-demo-01.jpg',
+        intro='Last time we explained how the server works. This time we show it: four live tests on the real server, '
+              'each with a replay slide right after it, so the story still works if a test doesn’t. '
+              'Franck opens, Dias runs the tests.',
+        # (thumbnail, page, title, whose colour)
+        gallery=[('mc-server-demo-03', 3, 'Today: four live tests.', 'orange'),
+                 ('mc-server-demo-05', 5, 'Test 1 · Ask to join', 'teal'),
+                 ('mc-server-demo-08', 8, 'Replay: test 2, PC and phone.', 'blue'),
+                 ('mc-server-demo-10', 10, 'Replay: test 3, crash it.', 'red'),
+                 ('mc-server-demo-13', 13, 'All four lamps are lit.', 'lamp'),
+                 ('mc-server-demo-14', 14, 'Come and play.', 'lamp')],
+        # (number, part, what happens, pages, presenter, colour as on its slides)
+        rs_chapters=[('PART 1', 'Warm-up', 'Last time in 30 seconds, the four tests, who does what', '01–04', 'FRANCK', 'orange'),
+                     ('TEST 1', 'Ask to join', 'A brand-new account asks; Dias taps Approve', '05–06', 'DIAS', 'teal'),
+                     ('TEST 2', 'PC and phone', 'Java on a PC, Bedrock on a phone, one world', '07–08', 'DIAS', 'blue'),
+                     ('TEST 3', 'Crash it', 'Survival crashes on purpose; the lobby catches you', '09–10', 'DIAS', 'red'),
+                     ('TEST 4', 'Alarms', 'Something breaks, and Dias hears about it', '11–12', 'DIAS', 'purple'),
+                     ('RESULTS', 'Recap & questions', 'Four lamps lit, then the QR code', '13–14', 'BOTH', 'lamp')],
+        mouse_note='# off in laser mode (L), on links and buttons, and while dragging',
+        before=['Franck’s brand-new test account must **not** be on the whitelist yet; his normal Java and Bedrock accounts are.',
+                'Put Dias’s phone on the big screen (mirrored or on a camera), and keep the website open in a tab.',
+                'Test 3: crash survival in a way Docker’s restart policy reacts to, like stopping the server process inside the container. '
+                'A plain `docker stop` counts as a deliberate stop, so it won’t come back by itself.',
+                'Test 4: decide beforehand which part you switch off and which check you run, so you don’t wait fifteen minutes.',
+                'If a live test fails, say “this is why we have a replay” and go to the next slide: every test has one.',
+                'Scan the QR code on slide 14 once with your own phone. It opens <https://join.errornoslash.be>.',
+                'The speaker notes start with **[FRANCK]**, **[DIAS]** or **[FRANCK + DIAS]**, and each test has a technical layer for anyone curious.'],
+    ),
 ]
 
 # Covers for talks that don't exist (yet): the banner fans these out.
 # Same type and composition as the real decks, each with its own palette.
 MOCK_COVERS = [
     dict(name='Self-hosted mail', layout='tape', variant='dark', host='postbox', cmd='tail -f mail.log', lead='SELF-HOSTED', big='MAIL',
-         sub=['Running my own mail server,', 'and why nobody else should.'], tag='03 · DEC 2026',
+         sub=['Running my own mail server,', 'and why nobody else should.'], tag='04 · JAN 2027',
          band=['SPF', 'DKIM', 'DMARC', 'PORT 25', 'BLOCKLISTS', 'REVERSE DNS'], block='DELIVERED · 98.2%',
          colors=dict(bg='#2A1215', ink='#FBF1E6', a1='#C8553D', a2='#F2A65A', soft='#F5E6CC', dim='#E9B9A6')),
     dict(name='Backups that restore', layout='split', variant='light', host='vault', cmd='restic snapshots', lead='BACKUPS THAT', big='RESTORE',
-         sub=['Three copies, two media, one offsite.', 'And actually testing them.'], tag='04 · JAN 2027',
+         sub=['Three copies, two media, one offsite.', 'And actually testing them.'], tag='05 · FEB 2027',
          band=['3-2-1', 'RESTIC', 'OFFSITE', 'TESTED MONTHLY', 'ZERO LOSSES'], block='LAST RESTORE · 2 DAYS AGO',
          colors=dict(bg='#E3F2E6', ink='#0F2419', a1='#2F7D4F', a2='#7CC68D', soft='#0F2419', dim='#3E6B4F')),
     dict(name='Four Pis and a cluster', layout='rack', variant='dark', host='rack', cmd='kubectl get nodes', lead='FOUR PIS AND A', big='CLUSTER',
-         sub=['Bare-metal k3s on a shelf: what broke', 'first, and what stayed up.'], tag='05 · FEB 2027',
+         sub=['Bare-metal k3s on a shelf: what broke', 'first, and what stayed up.'], tag='06 · MAR 2027',
          band=['4 NODES', 'K3S', 'LONGHORN', '16 GB TOTAL', 'POE POWERED'], block='4 / 4 READY',
          colors=dict(bg='#17122B', ink='#F4F0FF', a1='#6C4AB6', a2='#B39CF0', soft='#E6DEFB', dim='#B9AEDA')),
 ]
@@ -239,6 +282,12 @@ def load_fonts():
             jersey = next((f for n, f in pix.items() if n and n.startswith('Jersey')), None)
             if jersey is None: raise SystemExit(f'Jersey 10 not found in {talk["slug"]}/index.html')
             F['pixel'] = Face(instance(jersey, {}))
+        if talk.get('style') == 'redstone':
+            px = deck_fonts(os.path.join(ROOT, talk['slug'], 'index.html'))
+            for key, fam in (('silk', 'Silkscreen'), ('vt', 'VT323')):
+                f = next((f for n, f in px.items() if n and n.startswith(fam)), None)
+                if f is None: raise SystemExit(f'{fam} not found in {talk["slug"]}/index.html')
+                F[key] = Face(instance(f, {}))
 
 # ─── svg helpers ────────────────────────────────────────────────────────────
 DRAWN = '→←❯'   # the decks ship trimmed fonts without these, so they are drawn as strokes
@@ -799,15 +848,18 @@ CREDITS = [  # (label, name, licence)
     ('BODY', 'Instrument Sans', 'OFL 1.1'),
     ('LABELS', 'JetBrains Mono', 'OFL 1.1'),
     ('PIXEL TITLES', 'Jersey 10', 'OFL 1.1'),
+    ('PIXEL LABELS', 'Silkscreen', 'OFL 1.1'),
+    ('TERMINAL', 'VT323', 'OFL 1.1'),
 ]
-CREDIT_FACE = {'BUILT WITH': 'serif', 'TITLES': 'serif', 'BODY': 'sans', 'LABELS': 'mono', 'PIXEL TITLES': 'pixel'}
+CREDIT_FACE = {'BUILT WITH': 'serif', 'TITLES': 'serif', 'BODY': 'sans', 'LABELS': 'mono', 'PIXEL TITLES': 'pixel',
+               'PIXEL LABELS': 'silk', 'TERMINAL': 'vt'}
 
 def credits(t, mobile):
     """The credits, set like the decks' chips: a label above each, the licence beside the name."""
     w = 640 if mobile else 1280; M = 40 if mobile else 80
     size = 21 if mobile else 16
     out = [T('[ CREDITS ]', 'monob', size - 1, M, 52, t['muted'], ls=2.4, cls='rise', style=at(0.05))[0]]
-    cols = 2 if mobile else min(len(CREDITS), 5); gap = 18
+    cols = 2 if mobile else (len(CREDITS) if len(CREDITS) <= 5 else (len(CREDITS) + 1) // 2); gap = 18
     cw = (w - 2 * M - gap * (cols - 1)) / cols; ch = size * 4.6
     for i, (lab, name, lic) in enumerate(CREDITS):
         x = M + (i % cols) * (cw + gap); y = 84 + (i // cols) * (ch + gap)
@@ -815,7 +867,7 @@ def credits(t, mobile):
         out.append(f'<g class="pop" style="{at(d)}">'
                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="12" fill="{t["card"]}" stroke="{t["rule"]}" stroke-width="1.5"/>'
                    + T(lab, 'monob', size - 4, x + size, y + size * 1.55, t['muted'], ls=1.8)[0]
-                   + T(name, CREDIT_FACE.get(lab, 'sans'), size + 7 if lab != 'PIXEL TITLES' else size + 11, x + size, y + size * 3.35,
+                   + T(name, CREDIT_FACE.get(lab, 'sans'), {'PIXEL TITLES': size + 11, 'PIXEL LABELS': size + 2, 'TERMINAL': size + 12}.get(lab, size + 7), x + size, y + size * 3.35,
                        t['ink'])[0]
                    + T(lic, 'mono', size - 3, x + cw - size, y + size * 1.55, t['muted'], anchor='end')[0] + '</g>')
     rows = (len(CREDITS) + cols - 1) // cols
@@ -1030,7 +1082,8 @@ has a light and a dark version and a phone layout, and they follow your system t
 | **footer** | the prompt types `exit`, the progress bar fills, the cursor blinks |
 
 The covers in the banner are for talks that don't exist (yet), drawn in the decks' style; the real slides are on each talk's own page. Edit `MOCK_COVERS` to change them.
-The Minecraft talk breaks the house style on purpose: its card and its own page are drawn by [`minecraft.py`](minecraft.py) in that deck's pixel style.
+The two Minecraft talks break the house style on purpose. The explainer's card and page are drawn by [`minecraft.py`](minecraft.py) in that deck's
+pixel-overworld style; the live demo's are drawn by [`redstone.py`](redstone.py) in its redstone control-room style, with lamps that switch on.
 Everything plays once on load and stays still for people who prefer reduced motion.
 
 **Adding a talk:** put its folder next to `nixos-homelab/` with the deck as `index.html`, save its cover and a few
@@ -1102,8 +1155,8 @@ def main():
             write(f'covers{sfx}.svg', covers_strip(t, mobile))
             for i, talk in enumerate(TALKS):
                 s = talk['slug']
-                if talk.get('style') == 'minecraft':
-                    continue                     # drawn below by minecraft.py
+                if talk.get('style') in ('minecraft', 'redstone'):
+                    continue                     # drawn below by minecraft.py / redstone.py
                 write(f'talk-{s}{sfx}.svg', talk_card(i + 1, talk, t, mobile))
                 write(f'{s}-hero{sfx}.svg', talk_hero(i + 1, talk, t, mobile))
                 write(f'{s}-gallery{sfx}.svg', gallery(talk, t, mobile))
@@ -1120,9 +1173,13 @@ def main():
     for i, talk in enumerate(TALKS):
         if talk.get('style') == 'minecraft':
             minecraft.build(i + 1, dict(talk, _root=ROOT), {'pixel': F['pixel'], 'sans': F['sans'], 'sans6': F['sans6']}, write, thumb_uri, THEMES)
+        elif talk.get('style') == 'redstone':
+            redstone.build(i + 1, dict(talk, _root=ROOT), {'silk': F['silk'], 'vt': F['vt'], 'sans': F['sans'], 'sans6': F['sans6']}, write, thumb_uri, THEMES)
     with open(os.path.join(ROOT, 'README.md'), 'w', encoding='utf-8') as f: f.write(readme())
     for i, talk in enumerate(TALKS):
-        page = minecraft.readme(i + 1, talk, pic) if talk.get('style') == 'minecraft' else talk_readme(i + 1, talk)
+        style = talk.get('style')
+        page = (minecraft.readme(i + 1, talk, pic) if style == 'minecraft' else
+                redstone.readme(i + 1, talk, pic) if style == 'redstone' else talk_readme(i + 1, talk))
         with open(os.path.join(ROOT, talk['slug'], 'README.md'), 'w', encoding='utf-8') as f: f.write(page)
     n = sum(1 for f in os.listdir(OUT) if f.endswith('.svg'))
     print(f'built {n} images, README.md and {len(TALKS)} talk page' + ('s' if len(TALKS) != 1 else ''))
